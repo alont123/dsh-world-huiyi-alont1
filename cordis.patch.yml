@@ -4,3 +4,4 @@
       config:
         mode: auto
         brief: false
+        grounded: true

@@ -1,6 +1,7 @@
 import Schema from '@deepseek-ai/schemastery'
-import { MAX_TURNS, selectCue, type Turn } from './dialogue.ts'
-import { note, SCENES, type Mode } from './reader.ts'
+import { MAX_TURNS, type Turn } from './dialogue.ts'
+import { advise } from './evidence.ts'
+import { SCENES, type Mode } from './reader.ts'
 
 export const name = 'huiyi'
 export const inject = ['agents', 'systemPrompt'] as const
@@ -8,13 +9,17 @@ export const inject = ['agents', 'systemPrompt'] as const
 interface Options {
   mode?: Mode
   brief?: boolean
+  grounded?: boolean
   sessionIds?: string[]
 }
 export const Config = Schema.object({
   mode: Schema.union(['auto', 'social', 'scene', 'off'])
     .default('auto')
     .description('自动、分寸、情境或关闭'),
-  brief: Schema.boolean().default(false).description('只用一句短提示'),
+  brief: Schema.boolean().default(false).description('尽量精简提示'),
+  grounded: Schema.boolean()
+    .default(true)
+    .description('按当前会话的来信顺序核对分工、引用与改口。关闭仅用固定提示。'),
   sessionIds: Schema.array(Schema.string()).default([]).description('留空作用于主会话，或填入指定会话 ID'),
 })
 interface Message {
@@ -56,6 +61,7 @@ interface Host {
 }
 const HISTORY_MS = 20 * 60_000
 const SKIP = /^(?:[\/#！!]\S+|\x60\x60\x60|diff --git |Traceback \(|\{\s*"|\[\s*\{)/
+const skip = (text: string) => SKIP.test(text) && !/^#-?\d{1,22}\s+[\p{L}\p{N}_·-]{1,18}：/u.test(text)
 function plain(m: Message | undefined, role: 'user' | 'assistant') {
   if (
     !m ||
@@ -72,21 +78,22 @@ function plain(m: Message | undefined, role: 'user' | 'assistant') {
 }
 function lines(m: Message): Turn[] {
   const raw = plain(m, 'user')
-  if (!raw || raw.length > 2400 || SKIP.test(raw) || raw.includes('\x60\x60\x60')) return []
+  if (!raw || raw.length > 2400 || skip(raw) || raw.includes('\x60\x60\x60')) return []
   const chunks = raw
     .split(/\r?\n/)
     .map((x) => x.trim())
     .filter(Boolean)
-  if (chunks.length > MAX_TURNS || chunks.some((x) => x.length > 600 || SKIP.test(x))) return []
+  if (chunks.length > MAX_TURNS || chunks.some((x) => x.length > 600 || skip(x))) return []
   // Multi-speaker transcripts use explicit Chinese labels. No implicit tagging of URLs or ordinary prose.
   return chunks.map((body) => {
-    const pair = /^([\p{L}\p{N}_·-]{1,18})：(.+)$/u.exec(body)
+    const named = /^#(-?\d{1,22})\s+(.+)$/u.exec(body)
+    const pair = /^([\p{L}\p{N}_·-]{1,18})：(.+)$/u.exec(named?.[2] ?? body)
     if (
       pair &&
       chunks.length > 1 &&
       !/^(?:注意|提示|说明|文件|任务|问题|要求|输入|输出|示例|例如|时间|地点|系统|备注|内容)$/.test(pair[1])
     ) {
-      return { speaker: 'name:' + pair[1], name: pair[1], body: pair[2].trim() }
+      return { id: named?.[1], speaker: 'name:' + pair[1], name: pair[1], body: pair[2].trim() }
     }
     return { speaker: 'self', body }
   })
@@ -94,10 +101,10 @@ function lines(m: Message): Turn[] {
 function decide(turns: Turn[], own: string, opts: Options) {
   const mode = opts.mode ?? 'auto'
   if (!['auto', 'social', 'scene'].includes(mode)) return
-  const key = selectCue(turns.slice(-MAX_TURNS), own, mode)
-  if (key) return { key, title: SCENES[key][0], text: note(key, opts.brief === true) }
+  const cue = advise(turns, own, mode, opts.brief === true, opts.grounded !== false)
+  if (cue) return { key: cue.key, title: SCENES[cue.key][0], text: cue.text }
 }
-/** 离线试句。只返回固定场景名和短语，无需登录或模型。 */
+/** 离线试句。只返回场景名和本轮提示，无需登录或模型。 */
 export function preview(text: string, history: string[] = [], opts: Options = {}) {
   const parse = (s: string) =>
     lines({ role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: s }] })

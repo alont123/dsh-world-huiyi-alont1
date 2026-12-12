@@ -158,3 +158,17 @@ test('跳过命令、粘贴的代码和长文，本轮连续消息可一起分�
   }
   assert.equal((await run(a, [message(delayed), message(dry)]))(), preview(dry, [delayed]).text)
 })
+
+test('会意 0.2 通过预览和本轮上下文同步核对，开关可回退', async () => {
+  const text = '小满：我带桌布，要不小冬带茶壶？\n小田：最后谁带茶壶，谁带桌布？'
+  const cue = preview(text)
+  assert.match(cue.text, /第1项仅提过，待确认.*第2项由前1条/)
+  assert.doesNotMatch(preview(text, [], { grounded: false }).text, /前1条/)
+  const { a, run } = fixture()
+  assert.equal((await run(a, message(text)))(), cue.text)
+  const quoted = preview(
+    '#10 小满：我值班。\n#11 小冬：[回复#10] 你把钥匙给我。\n小田：[回复#11] 那句里的“你”指谁？',
+  )
+  assert.match(quoted.text, /引用的是前1条.*“你”先对照前2条/)
+  assert.doesNotMatch(quoted.text, /#10|#11|小冬|钥匙/)
+})

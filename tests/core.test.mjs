@@ -9,7 +9,10 @@ const folder = await mkdtemp(join(tmpdir(), 'huiyi-test-'))
 try {
   const outfile = join(folder, 'dialogue.mjs')
   await build({
-    entryPoints: ['tests/dialogue.test.ts'],
+    stdin: {
+      contents: "import './tests/dialogue.test.ts';import './tests/evidence.test.ts'",
+      resolveDir: process.cwd(),
+    },
     platform: 'node',
     format: 'esm',
     bundle: true,

@@ -9,14 +9,15 @@ export interface Turn {
   media?: boolean
 }
 export const MAX_TURNS = 32
-const quote = /^(?:@\S{1,64}\s+)?\[回复#(-?\d{1,22})\]/
+export const quote = /^(?:@\S{1,64}\s+)?\[回复#(-?\d{1,22})\]/
 const asks =
   /到底|之前|刚才|上回|原来|后来|捋|最后|各自|谁|现在|还要|轮到|记得|哪天|什么|啥|来着|多少|确认|[?？吗嘛呢]/
 const handoff =
   /对换|调换|交换|换[了回班成完]|改[到成回口了]|改一下[，,、 ]|交班|顶[到班]|负责|分工|取消|替.{0,7}[做拿上去摆]|轮流|不用带|还给|自己来|我自己|临时变|接手/
 const correction = /说错|写错|打错|搞错|反了|更正|口误|说反|弄反|记反|纠正|以这条为准/
 const boundary = /先别说|别让.{1,10}知道|别跟.{0,10}说|别告诉|替我保密|保密哦|秘密|只跟你说/
-const hidden = /视线外|背对|没(?:有)?看见|背着你|没注意到|瞒着你|心想|心里想|趁.{0,6}不注意|暗地里|不在场/
+const hidden =
+  /视线外|背对|没(?:有)?看见|没(?:有)?听见|听不见|看不见|背着你|没注意到|瞒着你|心想|心里想|趁.{0,6}不注意|暗地里|不在场/
 const problem =
   /迟到|没来|还没(?:到|来|回|给)|鸽了|又忘|等了|等你|失约|放鸽子|爽约|没回|才来|欠我|没赶上|忘了|不算数|白等|晚到/
 const dry =
@@ -32,7 +33,7 @@ const recap =
 const callback =
   /前面|之前|刚才|刚刚|原来|刚说|来着|上次|上回|那件|那条|那句|那个|那天|那边|这事|后来|最后|到底|还记得|轮到|改到|各自/
 
-function linkedTurns(history: Turn[], last: Turn) {
+export function linkedTurns(history: Turn[], last: Turn) {
   const chain: Turn[] = []
   let end = history.length
   let target = last

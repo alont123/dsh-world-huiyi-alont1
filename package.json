@@ -1,6 +1,6 @@
 {
   "name": "dsh-world-huiyi-alont1",
-  "version": "0.1.0",
+  "version": "0.2.0-rc.1",
   "description": "会意 · 给 DeepSeek Harness 的角色聊天加一点上下文。分清改口、反话、角色视角与玩笑分寸，在本轮补一句本地提醒。",
   "type": "module",
   "main": "./dist/index.js",
