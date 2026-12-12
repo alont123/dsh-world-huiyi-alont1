@@ -1,0 +1,6 @@
+- insert:
+    - id: huiyi
+      name: dsh-world-huiyi-alont1
+      config:
+        mode: auto
+        brief: false

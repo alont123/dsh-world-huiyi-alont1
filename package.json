@@ -1,0 +1,48 @@
+{
+  "name": "dsh-world-huiyi-alont1",
+  "version": "0.1.0",
+  "description": "会意 · 给 DeepSeek Harness 的角色聊天加一点上下文。分清改口、反话、角色视角与玩笑分寸，在本轮补一句本地提醒。",
+  "type": "module",
+  "main": "./dist/index.js",
+  "exports": "./dist/index.js",
+  "files": [
+    "dist/index.js",
+    "cordis.patch.yml",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "huiyi",
+    "roleplay",
+    "会意"
+  ],
+  "author": "ALonT1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alont123/dsh-world-huiyi-alont1.git"
+  },
+  "homepage": "https://github.com/alont123/dsh-world-huiyi-alont1#readme",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.19.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "prepack": "npm run build"
+  }
+}
