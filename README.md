@@ -1,4 +1,4 @@
-# 会意 · DeepSeek Harness 0.2.0-rc.1
+# 会意 · DeepSeek Harness 0.2.0
 
 “您可真准时啊。”单看这句，夸奖也说得通。如果前面还有“你说好八点来，我等你半小时了”，会意会提醒角色先想想自己有没有失约。
 
@@ -6,13 +6,19 @@
 
 ## 安装
 
-以下命令安装 npm 上的公开版本。试装本版时，把最后的包名换成你拿到的 `./dsh-world-huiyi-alont1-0.2.0-rc.1.tgz`。在已经装好 DeepSeek Harness（DSH）的终端运行。下面以 `web` 配置为例，系统有多个配置时，选平时聊天用的那个。
+在安装了 DeepSeek Harness（DSH）的终端运行以下命令。下面以 `web` 配置为例，系统有多个配置时，选平时聊天用的那个。
 
 ```sh
-dsh plugin --profile web add dsh-world-huiyi-alont1
+dsh plugin --profile web add dsh-world-huiyi-alont1@0.2.0
 ```
 
-安装后重启对应的 DSH 服务。运行 `dsh web --dump-config` 查看生效的插件。直接用 Web 聊天就能体验，沿用 DSH 中选好的模型和 API。 配置里应出现 `id: huiyi`。
+如果已经从 [GitHub Releases](https://github.com/alont123/dsh-world-huiyi-alont1/releases/tag/v0.2.0) 下载了安装包，也可以在文件所在的目录用绝对路径安装。
+
+```sh
+dsh plugin --profile web add "$PWD/dsh-world-huiyi-alont1-0.2.0.tgz"
+```
+
+安装后重启对应的 DSH 服务。运行 `dsh web --dump-config` 查看生效的插件。直接用 Web 聊天就能体验，沿用 DSH 中选好的模型和 API。配置里应出现 `id: huiyi`。
 
 ## 试着这样聊
 
